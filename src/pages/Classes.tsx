@@ -1,7 +1,6 @@
 import { useState, ChangeEvent, useEffect } from "react";
 import { useLocation } from "react-router";
 import Papa from "papaparse";
-import * as XLSX from "xlsx-js-style";
 import { getISOWeek } from "date-fns";
 import {
   getSchool,
@@ -98,23 +97,13 @@ const Classes = () => {
         file_extension === "xls" ||
         file_extension === "ods"
       ) {
-        // Parse Excel using xlsx-js-style
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = async (e) => {
           const buffer = e.target?.result;
           if (buffer) {
             try {
-              const workbook = XLSX.read(buffer, { type: "array" });
-              // Take first sheet
-              const first_sheet_name = workbook.SheetNames[0];
-              const worksheet = workbook.Sheets[first_sheet_name];
-              // Convert to array of arrays (raw data)
-              const sheet_data_raw = XLSX.utils.sheet_to_json<unknown[]>(
-                worksheet,
-                {
-                  header: 1,
-                }
-              );
+              const { read_first_sheet } = await import("@/lib/read-first-sheet");
+              const sheet_data_raw = read_first_sheet(buffer);
 
               // Validate and convert to RawTableData
               if (!is_unknown_array(sheet_data_raw)) {

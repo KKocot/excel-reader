@@ -4,7 +4,7 @@ FROM node:24-alpine AS builder
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY package*.json xlsx-0.20.3.tgz ./
 RUN npm ci --quiet
 
 COPY . .
