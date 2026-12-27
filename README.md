@@ -28,6 +28,8 @@ A web application for analyzing CSV files exported from SuperW system (Kwap1/Wio
 npm install
 ```
 
+Install scripts are disabled in `.npmrc`, so after a fresh clone run `npm run prepare` once to enable the husky git hooks.
+
 ## Usage
 
 ```bash
