@@ -1,4 +1,5 @@
 import { ChangeEvent } from "react";
+import { getISOWeekYear } from "date-fns";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -15,7 +16,7 @@ const ClassesUpload = ({ current_week, on_file_change }: ClassesUploadProps) => 
   return (
     <div className="col-span-1 items-center flex flex-col gap-4">
       <h2 className="text-xl font-bold">
-        Obecny tydzień {current_week}/{new Date().getFullYear()}
+        Obecny tydzień {current_week}/{getISOWeekYear(new Date())}
       </h2>
       <div className="w-1/2 text-center">
         <Input

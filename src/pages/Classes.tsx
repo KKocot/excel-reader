@@ -2,7 +2,7 @@ import { useState, ChangeEvent, useEffect } from "react";
 import { useLocation } from "react-router";
 import Papa from "papaparse";
 import * as XLSX from "xlsx-js-style";
-import { getWeek } from "date-fns";
+import { getISOWeek } from "date-fns";
 import {
   getSchool,
   is_unknown_array,
@@ -39,7 +39,7 @@ const Classes = () => {
   } = useClassesFilter();
   const location = useLocation();
 
-  const current_week = getWeek(new Date());
+  const current_week = getISOWeek(new Date());
 
   /**
    * Check if parsed data matches Kwap/Wiosna format

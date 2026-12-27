@@ -5,7 +5,8 @@ import {
   startOfWeek,
   endOfWeek,
   format,
-  getWeek,
+  getISOWeek,
+  isSameISOWeek,
 } from "date-fns";
 import {
   Table,
@@ -22,8 +23,9 @@ import {
  * Highlights current week
  */
 const WeekCalendar = () => {
-  const current_year = new Date().getFullYear();
-  const current_week_number = getWeek(new Date());
+  const today = new Date();
+  const current_year = today.getFullYear();
+  const current_week_number = getISOWeek(today);
 
   // Generate all weeks in current year
   const year_start = startOfYear(new Date(current_year, 0, 1));
@@ -35,7 +37,7 @@ const WeekCalendar = () => {
 
   // Generate week data: week number, start date, end date
   const week_data = weeks_in_year.map((week_start_date) => {
-    const week_number = getWeek(week_start_date);
+    const week_number = getISOWeek(week_start_date);
     const monday = startOfWeek(week_start_date, { weekStartsOn: 1 });
     const sunday = endOfWeek(week_start_date, { weekStartsOn: 1 });
 
@@ -43,7 +45,7 @@ const WeekCalendar = () => {
       week_number,
       start: format(monday, "dd.MM.yyyy"),
       end: format(sunday, "dd.MM.yyyy"),
-      is_current: week_number === current_week_number,
+      is_current: isSameISOWeek(week_start_date, today),
     };
   });
 
@@ -72,7 +74,7 @@ const WeekCalendar = () => {
           <TableBody>
             {week_data.map((week) => (
               <TableRow
-                key={week.week_number}
+                key={week.start}
                 className={
                   week.is_current
                     ? "bg-primary/10 font-medium hover:bg-primary/15"

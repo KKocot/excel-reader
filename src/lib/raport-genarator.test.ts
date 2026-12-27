@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { raportGenarator } from "./raport-genarator";
 import { ClassesGroupProps, ClassStatus } from "@/types";
 
@@ -7,7 +7,19 @@ import { ClassesGroupProps, ClassStatus } from "@/types";
  * Tests core business logic for CSV transformation and color status mapping
  */
 
+const WEEK_40_DATE = "2026-10-01";
+const WEEK_41_DATE = "2026-10-08";
+
 describe("raport_genarator", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 27, 12));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   describe("raportGenarator", () => {
     it("should return null when input is null", () => {
       const result = raportGenarator(null);
@@ -40,11 +52,6 @@ describe("raport_genarator", () => {
     });
 
     it("should process CSV data with student pairs and class statuses", () => {
-      const now = new Date();
-      const current_year = now.getFullYear();
-      const week_40_date = new Date(current_year, 9, 1);
-      const week_41_date = new Date(current_year, 9, 8);
-
       const mockData: ClassesGroupProps[][] = [
         [
           {
@@ -58,16 +65,16 @@ describe("raport_genarator", () => {
           {
             Textbox5: "Tydzień 40",
             __parsed_extra: [
-              week_40_date.toISOString().split("T")[0],
-              "Jan Kowalski 40",
+              WEEK_40_DATE,
+              "Jan Kowalski Nowak 2026-10-01",
               "spotkanie_zaakceptowane",
             ],
           },
           {
             Textbox5: "Tydzień 41",
             __parsed_extra: [
-              week_41_date.toISOString().split("T")[0],
-              "Jan Kowalski 40",
+              WEEK_41_DATE,
+              "Jan Kowalski Nowak 2026-10-01",
               "odwolal_wolontariusz",
             ],
           },
@@ -123,11 +130,6 @@ describe("raport_genarator", () => {
     });
 
     it("should deduplicate schools when same school appears in multiple files", () => {
-      const now = new Date();
-      const current_year = now.getFullYear();
-      const week_40_date = new Date(current_year, 9, 1);
-      const week_41_date = new Date(current_year, 9, 8);
-
       const mockData: ClassesGroupProps[][] = [
         [
           {
@@ -141,8 +143,8 @@ describe("raport_genarator", () => {
           {
             Textbox5: "Tydzień 40",
             __parsed_extra: [
-              week_40_date.toISOString().split("T")[0],
-              "Jan Kowalski 40",
+              WEEK_40_DATE,
+              "Jan Kowalski Nowak 2026-10-01",
               "spotkanie_zaakceptowane",
             ],
           },
@@ -159,8 +161,8 @@ describe("raport_genarator", () => {
           {
             Textbox5: "Tydzień 41",
             __parsed_extra: [
-              week_41_date.toISOString().split("T")[0],
-              "Anna Nowak 40",
+              WEEK_41_DATE,
+              "Anna Nowak Lis 2026-10-01",
               "odwolal_wolontariusz",
             ],
           },
@@ -176,12 +178,6 @@ describe("raport_genarator", () => {
     });
 
     it("should merge pairs when same pair exists in multiple files for same school", () => {
-      // Use dynamic date based on current week to ensure test data is valid
-      const now = new Date();
-      const current_year = now.getFullYear();
-      const week1_date = new Date(current_year, 0, 5); // Week 1 of current year
-      const week2_date = new Date(current_year, 0, 12); // Week 2 of current year
-
       const mockData: ClassesGroupProps[][] = [
         [
           {
@@ -193,10 +189,10 @@ describe("raport_genarator", () => {
             __parsed_extra: ["Data", "Para", "Status"],
           },
           {
-            Textbox5: "Tydzień 1",
+            Textbox5: "Tydzień 2",
             __parsed_extra: [
-              week1_date.toISOString().split('T')[0],
-              "Jan Kowalski 1",
+              "2026-01-05",
+              "Jan Kowalski Nowak 2026-01-01",
               "spotkanie_zaakceptowane",
             ],
           },
@@ -211,10 +207,10 @@ describe("raport_genarator", () => {
             __parsed_extra: ["Data", "Para", "Status"],
           },
           {
-            Textbox5: "Tydzień 2",
+            Textbox5: "Tydzień 3",
             __parsed_extra: [
-              week2_date.toISOString().split('T')[0],
-              "Jan Kowalski 1",
+              "2026-01-12",
+              "Jan Kowalski Nowak 2026-01-01",
               "odwolal_wolontariusz",
             ],
           },
@@ -226,20 +222,13 @@ describe("raport_genarator", () => {
       expect(result?.[0]?.list.length).toBe(1); // Only 1 pair, not 2
       // Check that pair was merged correctly
       const pair = result?.[0]?.list[0];
-      expect(pair?.pair).toBe("Jan Kowalski 1");
-      // fullWeeks should contain both week 1 and week 2 entries
-      // Since getWeeksArray() generates all weeks from connected to current,
-      // we just verify that pair exists and has multiple weeks
+      expect(pair?.pair).toBe("Jan Kowalski Nowak");
       expect(pair?.fullWeeks.length).toBeGreaterThan(1);
     });
   });
 
   describe("Color status mapping", () => {
     const test_color_status = (status: ClassStatus, expectedColor: string) => {
-      const now = new Date();
-      const current_year = now.getFullYear();
-      const week_40_date = new Date(current_year, 9, 1);
-
       const mockData: ClassesGroupProps[][] = [
         [
           {
@@ -252,19 +241,16 @@ describe("raport_genarator", () => {
           },
           {
             Textbox5: "Tydzień 40",
-            __parsed_extra: [week_40_date.toISOString().split("T")[0], "Test Student 40", status],
+            __parsed_extra: [WEEK_40_DATE, "Test Student Nowak 2026-09-01", status],
           },
         ],
       ];
 
       const result = raportGenarator(mockData);
-      if (result && result[0].list.length > 0) {
-        const item = result[0].list[0];
-        const weekItem = item.fullWeeks.find((w) => w.status === status);
-        if (weekItem) {
-          expect(weekItem.status_color).toBe(expectedColor);
-        }
-      }
+      const weekItem = result?.[0]?.list[0]?.fullWeeks.find(
+        (w) => w.status === status
+      );
+      expect(weekItem?.status_color).toBe(expectedColor);
     };
 
     it("should map spotkanie_do_akceptacji to green", () => {
@@ -306,10 +292,6 @@ describe("raport_genarator", () => {
 
   describe("Week array generation", () => {
     it("should generate week arrays for pairs", () => {
-      const now = new Date();
-      const current_year = now.getFullYear();
-      const week_40_date = new Date(current_year, 9, 1);
-
       const mockData: ClassesGroupProps[][] = [
         [
           {
@@ -323,8 +305,8 @@ describe("raport_genarator", () => {
           {
             Textbox5: "Tydzień 40",
             __parsed_extra: [
-              week_40_date.toISOString().split("T")[0],
-              "Test Student 40",
+              WEEK_40_DATE,
+              "Test Student Nowak 2026-09-01",
               "spotkanie_zaakceptowane",
             ],
           },
@@ -342,10 +324,6 @@ describe("raport_genarator", () => {
     });
 
     it("should mark weeks with classes as checked", () => {
-      const now = new Date();
-      const current_year = now.getFullYear();
-      const week_40_date = new Date(current_year, 9, 1);
-
       const mockData: ClassesGroupProps[][] = [
         [
           {
@@ -359,8 +337,8 @@ describe("raport_genarator", () => {
           {
             Textbox5: "Tydzień 40",
             __parsed_extra: [
-              week_40_date.toISOString().split("T")[0],
-              "Test Student 40",
+              WEEK_40_DATE,
+              "Test Student Nowak 2026-09-01",
               "spotkanie_zaakceptowane",
             ],
           },
@@ -379,22 +357,76 @@ describe("raport_genarator", () => {
 
         const checkedWeeks = item.fullWeeks.filter((w) => w.check);
         // Week 40 should be marked as checked
-        expect(checkedWeeks.length).toBeGreaterThanOrEqual(0);
-
-        const week40 = item.fullWeeks.find((w) => w.week === 40);
-        if (week40) {
-          expect(week40.check).toBe(true);
-        }
+        expect(checkedWeeks.map((w) => w.week)).toEqual([40]);
       }
+    });
+
+    const get_weeks = (today: Date, pair: string) => {
+      vi.setSystemTime(today);
+      const result = raportGenarator([
+        [
+          { Textbox5: "Test School", __parsed_extra: [] },
+          { Textbox5: "Headers", __parsed_extra: [] },
+          {
+            Textbox5: "Tydzień",
+            __parsed_extra: ["2026-12-22", pair, "spotkanie_zaakceptowane"],
+          },
+        ],
+      ]);
+      return result?.[0]?.list[0]?.fullWeeks.map((w) => w.week);
+    };
+
+    it("should list weeks up to the previous one at the end of the year", () => {
+      expect(
+        get_weeks(new Date(2026, 11, 27, 12), "Jan Kowalski Nowak 2026-10-01")
+      ).toEqual([42, 43, 44, 45, 46, 47, 48, 49, 50, 51]);
+    });
+
+    it("should include week 52 when the current week is 53", () => {
+      expect(
+        get_weeks(new Date(2026, 11, 30, 12), "Jan Kowalski Nowak 2026-10-01")
+      ).toEqual([42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52]);
+    });
+
+    it("should treat first days of January as week 53 of the previous ISO year", () => {
+      expect(
+        get_weeks(new Date(2027, 0, 2, 12), "Jan Kowalski Nowak 2026-10-01")
+      ).toEqual([42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52]);
+    });
+
+    it("should include week 53 for a pair connected in the previous year", () => {
+      expect(
+        get_weeks(new Date(2027, 0, 20, 12), "Jan Kowalski Nowak 2026-10-01")
+      ).toEqual([1, 2, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]);
+    });
+
+    it("should not list week 53 when the previous ISO year has 52 weeks", () => {
+      expect(
+        get_weeks(new Date(2026, 0, 14, 12), "Jan Kowalski Nowak 2025-12-01")
+      ).toEqual([1, 2, 51, 52]);
+    });
+
+    it("should skip two weeks after connection across the turn of the year", () => {
+      expect(
+        get_weeks(new Date(2027, 0, 20, 12), "Jan Kowalski Nowak 2026-12-22")
+      ).toEqual([1, 2]);
+    });
+
+    it("should list weeks 3-51 for a pair connected in week 1", () => {
+      expect(
+        get_weeks(new Date(2026, 11, 27, 12), "Jan Kowalski Nowak 2026-01-01")
+      ).toEqual(Array.from({ length: 49 }, (_, i) => i + 3));
+    });
+
+    it("should list all previous weeks of the year for a pair without date", () => {
+      expect(
+        get_weeks(new Date(2026, 11, 27, 12), "Jan Kowalski Nowak")
+      ).toEqual(Array.from({ length: 51 }, (_, i) => i + 1));
     });
   });
 
   describe("Pair name extraction", () => {
     it("should extract pair name from first three words", () => {
-      const now = new Date();
-      const current_year = now.getFullYear();
-      const week_40_date = new Date(current_year, 9, 1);
-
       const mockData: ClassesGroupProps[][] = [
         [
           {
@@ -408,8 +440,8 @@ describe("raport_genarator", () => {
           {
             Textbox5: "Tydzień 40",
             __parsed_extra: [
-              week_40_date.toISOString().split("T")[0],
-              "Jan Kowalski Nowak 40",
+              WEEK_40_DATE,
+              "Jan Kowalski Nowak 2026-10-01",
               "spotkanie_zaakceptowane",
             ],
           },
@@ -448,10 +480,6 @@ describe("raport_genarator", () => {
     });
 
     it("should filter out entries without class status", () => {
-      const now = new Date();
-      const current_year = now.getFullYear();
-      const week_40_date = new Date(current_year, 9, 1);
-
       const mockData: ClassesGroupProps[][] = [
         [
           {
@@ -464,7 +492,7 @@ describe("raport_genarator", () => {
           },
           {
             Textbox5: "Tydzień 40",
-            __parsed_extra: [week_40_date.toISOString().split("T")[0], "Student Name", null],
+            __parsed_extra: [WEEK_40_DATE, "Student Name", null],
           },
         ],
       ];
@@ -474,10 +502,6 @@ describe("raport_genarator", () => {
     });
 
     it("should filter out entries without pair name", () => {
-      const now = new Date();
-      const current_year = now.getFullYear();
-      const week_40_date = new Date(current_year, 9, 1);
-
       const mockData: ClassesGroupProps[][] = [
         [
           {
@@ -490,7 +514,7 @@ describe("raport_genarator", () => {
           },
           {
             Textbox5: "Tydzień 40",
-            __parsed_extra: [week_40_date.toISOString().split("T")[0], null, "spotkanie_zaakceptowane"],
+            __parsed_extra: [WEEK_40_DATE, null, "spotkanie_zaakceptowane"],
           },
         ],
       ];

@@ -11,8 +11,8 @@ import {
 import { Check, ArrowRight, Calendar } from "lucide-react";
 import { Sort } from "@/types";
 import { Link } from "react-router-dom";
-import { format, addDays } from "date-fns";
-import { createDate } from "@/lib/utils";
+import { format, addDays, getISOWeek } from "date-fns";
+import { createDate, getPreviousYearWeeks } from "@/lib/utils";
 
 const WEEK_FILTER_ALL = "all";
 
@@ -63,7 +63,10 @@ const ClassesFilters = ({
     if (!Number.isNaN(num)) on_week_to_change(num);
   };
 
-  const week_options = Array.from({ length: 53 }, (_, i) => i + 1);
+  const today = new Date();
+  // Week 53 is listed only when it is the current week or the previous ISO year had it
+  const last_week = Math.max(getISOWeek(today), getPreviousYearWeeks(today));
+  const week_options = Array.from({ length: last_week }, (_, i) => i + 1);
 
   const format_week_option = (week: number): string => {
     const dates = createDate(week);

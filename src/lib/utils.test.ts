@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { cn, getSchool, createDate } from "./utils";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { cn, getSchool, createDate, getPreviousYearWeeks } from "./utils";
 import { ClassesGroupProps } from "@/types";
 
 /**
@@ -128,6 +128,15 @@ describe("utils", () => {
   });
 
   describe("createDate", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 11, 27, 12));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it("should return object with start and end dates", () => {
       const result = createDate(1);
       expect(result).toHaveProperty("start");
@@ -145,8 +154,8 @@ describe("utils", () => {
     });
 
     it("should handle current week without errors", () => {
-      const currentWeek = Math.floor(new Date().getTime() / (7 * 24 * 60 * 60 * 1000));
-      const result = createDate(currentWeek);
+      const result = createDate(52);
+      expect(result).toEqual({ start: "21.12.2026", end: "27.12.2026" });
       expect(result.start).toBeDefined();
       expect(result.end).toBeDefined();
       expect(result.start.length).toBeGreaterThan(0);
@@ -218,6 +227,34 @@ describe("utils", () => {
       const end = new Date(y2, m2 - 1, d2);
       const diff = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
       expect(diff).toBe(6);
+    });
+
+    it("should return January dates of the current year for week 2", () => {
+      vi.setSystemTime(new Date(2027, 0, 20, 12));
+      expect(createDate(2)).toEqual({ start: "11.01.2027", end: "17.01.2027" });
+    });
+
+    it("should return previous year dates for weeks later than the current one", () => {
+      vi.setSystemTime(new Date(2027, 0, 20, 12));
+      expect(createDate(42)).toEqual({ start: "12.10.2026", end: "18.10.2026" });
+      expect(createDate(53)).toEqual({ start: "28.12.2026", end: "03.01.2027" });
+    });
+
+    it("should use the ISO year in the first days of January", () => {
+      vi.setSystemTime(new Date(2027, 0, 2, 12));
+      expect(createDate(53)).toEqual({ start: "28.12.2026", end: "03.01.2027" });
+      expect(createDate(1)).toEqual({ start: "29.12.2025", end: "04.01.2026" });
+    });
+  });
+
+  describe("getPreviousYearWeeks", () => {
+    it("should return 53 when the previous ISO year had 53 weeks", () => {
+      expect(getPreviousYearWeeks(new Date(2027, 0, 20, 12))).toBe(53);
+    });
+
+    it("should return 52 when the previous ISO year had 52 weeks", () => {
+      expect(getPreviousYearWeeks(new Date(2026, 11, 27, 12))).toBe(52);
+      expect(getPreviousYearWeeks(new Date(2027, 0, 2, 12))).toBe(52);
     });
   });
 });

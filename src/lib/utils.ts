@@ -1,7 +1,15 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { ClassesGroupProps, ClassStatus, StatusColor } from "@/types";
-import { startOfWeek, addWeeks, addDays, format } from "date-fns";
+import {
+  startOfWeek,
+  addWeeks,
+  addDays,
+  format,
+  getISOWeek,
+  getISOWeeksInYear,
+  getISOWeekYear,
+} from "date-fns";
 
 // ============================================================================
 // Utility functions
@@ -108,10 +116,18 @@ export function get_status_color_classes(color: StatusColor): string {
 // Date utilities
 // ============================================================================
 
+/** Number of ISO weeks (52 or 53) in the ISO year before the given date */
+export const getPreviousYearWeeks = (today: Date): number =>
+  // Mid-year date always falls in the ISO year of the same number
+  getISOWeeksInYear(new Date(getISOWeekYear(today) - 1, 5, 1));
+
+/** Weeks later than the current one belong to the previous ISO year */
 export const createDate = (week: number): { start: string; end: string } => {
-  const current_year = new Date().getFullYear();
+  const today = new Date();
+  const current_year = getISOWeekYear(today);
+  const year = week > getISOWeek(today) ? current_year - 1 : current_year;
   // 4 stycznia jest ZAWSZE w ISO tygodniu 1 danego roku
-  const jan_4 = new Date(current_year, 0, 4);
+  const jan_4 = new Date(year, 0, 4);
   const first_monday = startOfWeek(jan_4, { weekStartsOn: 1 });
   const week_start = addWeeks(first_monday, week - 1);
   const week_end = addDays(week_start, 6);

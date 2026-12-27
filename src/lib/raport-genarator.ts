@@ -1,6 +1,11 @@
-import { getWeek } from "date-fns";
+import { getISOWeek } from "date-fns";
 import { ClassesGroupProps, ClassStatus, Item } from "@/types";
-import { is_string, is_class_status, get_status_color } from "@/lib/utils";
+import {
+  is_string,
+  is_class_status,
+  get_status_color,
+  getPreviousYearWeeks,
+} from "@/lib/utils";
 
 /**
  * Main report generator function
@@ -105,7 +110,7 @@ function getList(list: ClassesGroupProps[]) {
     )
     // Connect pairs with classes weeks
     .reduce((acc: Item[], curr) => {
-      const weekNumber = getWeek(curr.date || new Date());
+      const weekNumber = getISOWeek(curr.date || new Date());
       const existingPair = acc.find((item) => item.pair === curr.pair);
 
       if (existingPair) {
@@ -120,7 +125,7 @@ function getList(list: ClassesGroupProps[]) {
         const lastPart = curr.pair.split(" ").pop();
         acc.push({
           pair: curr.pair,
-          connected: Number(getWeek(lastPart || new Date())),
+          connected: Number(getISOWeek(lastPart || new Date())),
           classes: [
             {
               week: weekNumber,
@@ -149,22 +154,26 @@ function getList(list: ClassesGroupProps[]) {
   return clearList;
 }
 
-function getWeeksArray(item: Item) {
-  // Get current week number and subtract 1 to ignore current week in the list
-  const currentWeek = getWeek(new Date()) - 1;
-  // Add 2 to connected week to ignore 2 weeks after connection
-  const connectedDate = item.connected + 2;
-  const lastYear = Array.from(
-    { length: 52 - connectedDate + 1 },
-    (_, i) => connectedDate + i
-  );
-  const currentYear = Array.from({ length: currentWeek }, (_, i) => i + 1);
+function getWeekRange(from: number, to: number) {
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}
 
-  // Add 1 to today to check if the pair is connected this week
-  return item.connected <= currentWeek + 1
-    ? Array.from(
-        { length: currentWeek - connectedDate + 1 },
-        (_, i) => connectedDate + i
-      )
-    : [...lastYear, ...currentYear];
+function getWeeksArray({ connected }: Item) {
+  const today = new Date();
+  const currentWeek = getISOWeek(today);
+  const previousWeek = currentWeek - 1;
+
+  if (Number.isNaN(connected)) return getWeekRange(1, previousWeek);
+
+  // Cards are not expected in the connection week and the one after it
+  const skippedWeeks = 2;
+
+  if (connected <= currentWeek) {
+    return getWeekRange(connected, previousWeek).slice(skippedWeeks);
+  }
+
+  return [
+    ...getWeekRange(connected, getPreviousYearWeeks(today)),
+    ...getWeekRange(1, previousWeek),
+  ].slice(skippedWeeks);
 }
