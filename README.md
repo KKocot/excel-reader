@@ -13,14 +13,14 @@ A web application for analyzing CSV files exported from SuperW system (Kwap1/Wio
 
 ## Tech Stack
 
-- React 19, Vite 7.3, TypeScript 5.9
+- React 19, Vite 8, TypeScript 6
 - Tailwind CSS 4 (OKLCH color space)
 - Radix UI (accordion, label, slot, icons)
 - react-router-dom 7.6
 - PapaParse (CSV parsing)
 - xlsx-js-style (Excel export)
 - date-fns 4.1 (week calculations)
-- Vitest 4.0 + Playwright 1.58 (testing)
+- Vitest 5 + Playwright 1.66 (testing)
 
 ## Installation
 
