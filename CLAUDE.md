@@ -37,13 +37,13 @@ npm run ci:full          # lint + type-check + build + unit tests + e2e tests
 
 ## Tech Stack
 
-- React 19, Vite 7.3, TypeScript 5.9
+- React 19, Vite 8.4, TypeScript 6.0
 - Tailwind CSS 4 (@tailwindcss/vite), Radix UI (accordion, label, slot, icons)
 - react-router-dom 7.6 (file-based routing)
 - PapaParse (CSV parsing), xlsx-js-style (Excel export with styling)
 - date-fns 4.1 (week calculations)
-- Vitest 4.0 (unit testing), @testing-library/react 16.3 (component testing)
-- Playwright 1.58 (E2E testing)
+- Vitest 5.1 (unit testing), @testing-library/react 16.3 (component testing)
+- Playwright 1.66 (E2E testing)
 
 **IMPORTANT**: Tailwind CSS 4 breaking changes:
 - Uses `@import "tailwindcss"` instead of `@tailwind` directives in CSS
