@@ -27,5 +27,7 @@ COPY --from=builder /app/dist ./dist
 
 EXPOSE 3000
 
+USER node
+
 # Serve z obsługą SPA (fallback do index.html)
 CMD ["serve", "-s", "dist", "-l", "3000"]

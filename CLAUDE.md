@@ -39,9 +39,9 @@ npm run ci:full          # lint + type-check + build + unit tests + e2e tests
 
 - React 19, Vite 8.4, TypeScript 6.0
 - Tailwind CSS 4 (@tailwindcss/vite), Radix UI (accordion, label, slot, icons)
-- react-router-dom 7.6 (file-based routing)
-- PapaParse (CSV parsing), xlsx-js-style (Excel export with styling)
-- date-fns 4.1 (week calculations)
+- react-router-dom 7.18 (file-based routing)
+- PapaParse (CSV parsing), SheetJS 0.20.3 (`xlsx`, from `xlsx-0.20.3.tgz` in the repo root; Excel reading), xlsx-js-style 1.2.0 (styled Excel export only, never for reading)
+- date-fns 4.4 (week calculations)
 - Vitest 5.1 (unit testing), @testing-library/react 16.3 (component testing)
 - Playwright 1.66 (E2E testing)
 
@@ -51,7 +51,7 @@ npm run ci:full          # lint + type-check + build + unit tests + e2e tests
 - Color naming: `--color-*` prefix (e.g., `--color-primary`, `--color-background`)
 - Uses OKLCH color space instead of HSL
 - No PostCSS config needed - uses `@tailwindcss/vite` plugin directly
-- Config in `tailwind.config.js` still used for `extend` (animations, custom utilities)
+- No `tailwind.config.js` - theme extensions go in the `@theme` block in `src/index.css`
 
 ## Architecture
 
