@@ -42,12 +42,14 @@ export function raportGenarator(jsonResult: ClassesGroupProps[][] | null) {
         const existing_pair = pairs_map.get(new_pair.pair);
 
         if (existing_pair) {
-          // Merge fullWeeks immutably
-          const existing_weeks_set = new Set(existing_pair.fullWeeks.map((w) => w.week));
-          const new_weeks = new_pair.fullWeeks.filter((w) => !existing_weeks_set.has(w.week));
+          // Every file lists all weeks, so a week without a card must not hide one from another file
+          const weeks_map = new Map(existing_pair.fullWeeks.map((w) => [w.week, w]));
+          new_pair.fullWeeks.forEach((w) => {
+            if (!weeks_map.get(w.week)?.check) weeks_map.set(w.week, w);
+          });
           pairs_map.set(new_pair.pair, {
             ...existing_pair,
-            fullWeeks: [...existing_pair.fullWeeks, ...new_weeks]
+            fullWeeks: Array.from(weeks_map.values())
           });
         } else {
           // Add new pair

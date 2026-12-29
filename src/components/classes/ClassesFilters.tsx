@@ -152,11 +152,11 @@ const ClassesFilters = ({
         <div className="space-y-3">
           <div className="flex items-center justify-center gap-2">
             <h3 className="text-sm font-semibold text-center">Zakres tygodni</h3>
-            <Link to="/classes/calendar">
-              <Button variant="ghost" size="icon" className="h-6 w-6">
+            <Button asChild variant="ghost" size="icon" className="h-6 w-6">
+              <Link to="/classes/calendar" aria-label="Otwórz kalendarz tygodni">
                 <Calendar className="h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <div className="flex items-end gap-2">
             <div className="flex-1 space-y-2">

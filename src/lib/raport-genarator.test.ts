@@ -225,6 +225,52 @@ describe("raport_genarator", () => {
       expect(pair?.pair).toBe("Jan Kowalski Nowak");
       expect(pair?.fullWeeks.length).toBeGreaterThan(1);
     });
+
+    const get_school_file = (
+      ...rows: [date: string, status: ClassStatus][]
+    ): ClassesGroupProps[] => [
+      { Textbox5: "Test School", __parsed_extra: [] },
+      { Textbox5: "Headers", __parsed_extra: [] },
+      ...rows.map(([date, status]) => ({
+        Textbox5: "Tydzień",
+        __parsed_extra: [date, "Jan Kowalski Nowak 2026-09-01", status],
+      })),
+    ];
+
+    const get_checked_weeks = (files: ClassesGroupProps[][]) =>
+      raportGenarator(files)?.[0]?.list[0]?.fullWeeks.filter((w) => w.check);
+
+    it("should keep statuses of the same pair from both files", () => {
+      expect(
+        get_checked_weeks([
+          get_school_file([WEEK_40_DATE, "spotkanie_zaakceptowane"]),
+          get_school_file([WEEK_41_DATE, "odwolal_wolontariusz"]),
+        ])
+      ).toEqual([
+        {
+          week: 40,
+          check: true,
+          status: "spotkanie_zaakceptowane",
+          status_color: "green",
+        },
+        {
+          week: 41,
+          check: true,
+          status: "odwolal_wolontariusz",
+          status_color: "yellow",
+        },
+      ]);
+    });
+
+    it("should keep the status from the first file when both files have the same week", () => {
+      const checked_weeks = get_checked_weeks([
+        get_school_file([WEEK_40_DATE, "spotkanie_zaakceptowane"]),
+        get_school_file([WEEK_40_DATE, "odwolal_wolontariusz"]),
+      ]);
+      expect(checked_weeks?.map((w) => w.status)).toEqual([
+        "spotkanie_zaakceptowane",
+      ]);
+    });
   });
 
   describe("Color status mapping", () => {
